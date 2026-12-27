@@ -404,6 +404,32 @@ udp_rx_callback(struct simple_udp_connection *c,
         printf("%s\n", buff);
         break;
 
+    case 16:
+        // IMF4D SP-v2 advanced payload with VBAT (field-4d/imf4d, branch fw/vbat-advanced, 2026-12-27):
+        // bytes 0 to 11 as in case 12 (co2, air velocity x 100, package number), bytes 12 to 15 VBAT in mV by the
+        // board's divider, -1 on a failed read. Case 12 stays for SPs not yet updated.
+        air_velocity = bytes_to_int(&data[4]);          // Convert bytes to int
+        air_velocity_int = air_velocity / 100;          // Integer part of air_velocity
+        air_velocity_frac = air_velocity % 100;         // Fractional part of air_velocity
+
+        sprintf(buff,
+                "\nJSON_START\n{\n"
+                "    \"ipv6\":\"%.*s\",\n"
+                "    \"co2_ppm\":%d,\n"
+                "    \"air_velocity\":%d.%02d,\n"
+                "    \"vbat_mv\":%d,\n"
+                "    \"package_number\":%d\n"
+                "}\nJSON_END\n",
+                (int)strlen(ipv6_decoded), ipv6_decoded,
+                bytes_to_int(&data[0]),
+                air_velocity_int, air_velocity_frac,
+                bytes_to_int(&data[12]),
+                bytes_to_int(&data[8])
+        );
+
+        printf("%s\n", buff);
+        break;
+
     case 68:
         memset(buff, 0, sizeof(buff));
         sprintf(buff,
