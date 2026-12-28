@@ -50,7 +50,8 @@
 #define RF_CONF_MODE        RF_MODE_2_4_GHZ
 #define CCXXWARE_CONF_ROM_BOOTLOADER_ENABLE 1
 // #define IEEE802154_CONF_PANID 0x0059
-#define IEEE802154_CONF_PANID 0x9998
+// #define IEEE802154_CONF_PANID 0x9998
+#define IEEE802154_CONF_PANID 0xF4D0
 #define ORCHESTRA_CONF_RULES                                                \
   {                                                                         \
     &eb_per_time_source, &unicast_per_neighbor_rpl_storing, &default_common \
