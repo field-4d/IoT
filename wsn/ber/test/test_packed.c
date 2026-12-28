@@ -5,6 +5,7 @@
  *   test_packed --plant N1|N2|N3  the same checks with a planted fault; must fail
  *   test_packed --emit-legacy   print the legacy frames (vectors/legacy.txt)
  *   test_packed --emit-packed   print the packed frames (vectors/packed.txt)
+ *   test_packed --emit-sign     print the frost-sign frames (vectors/sign.txt)
  *
  * It links this branch's ber.c through harness.c (stub Contiki headers), so
  * the JSON it checks is printed by the BER's own udp_rx_callback.
@@ -236,6 +237,31 @@ emit_legacy(void)
     n = build_76(i, buf);
     print_hex(id, buf, n);
   }
+}
+
+/* The frost-sign vector (PR 2b): -1, -50, -99, 0, 50, 12345, -12345 in the
+ * 2-decimal fields, -50 and -1 in the ZTP; test/sign_check.sh holds the
+ * expected strings. */
+static const int sign_vec[19] = {
+  9995385, -1, 9995680, -50, -99, 0, 50, 12345, -12345, 5684,
+  1220, 1156, 1172, 1186, 1218, -50, -1, 3292, 8
+};
+
+static void
+emit_sign(void)
+{
+  uint8_t buf[128];
+  size_t n = 0;
+  int i;
+  printf("# frost-sign frames, emitted by test_packed --emit-sign\n");
+  for(i = 0; i < 19; i++) {
+    n += le32(buf + n, sign_vec[i]);
+  }
+  print_hex("l76-sign", buf, n);
+  n = host_pack(buf, sizeof(buf), 1, sign_vec, NULL, NULL);
+  print_hex("p44-sign", buf, n);
+  n = host_pack(buf, sizeof(buf), 2, sign_vec, acc_vec[2], tail_vec[1]);
+  print_hex("p56-sign-a2-t1", buf, n);
 }
 
 static void
@@ -539,6 +565,10 @@ main(int argc, char **argv)
   }
   if(argc == 2 && strcmp(argv[1], "--emit-packed") == 0) {
     emit_packed();
+    return 0;
+  }
+  if(argc == 2 && strcmp(argv[1], "--emit-sign") == 0) {
+    emit_sign();
     return 0;
   }
   if(argc == 3 && strcmp(argv[1], "--plant") == 0) {

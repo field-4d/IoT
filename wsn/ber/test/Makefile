@@ -18,7 +18,12 @@ CFLAGS_BER := -std=gnu99 -O1 -w -Wno-int-conversion -Istubs
 # Since the ZTP name swap (ber.h, Idan's A, row 1268) the branch's legacy
 # output equals 7fe581df's except the two ZTP key names of every case-76
 # record, which are swapped and keep their values.
-GOLDEN_OPTS := --ztp-swap
+# Since the frost-sign fix (PR 2b) a golden value 0.NN may also read -0.NN
+# (a value from -0.99 to -0.01 printed with its sign); nothing else may change.
+GOLDEN_OPTS := --ztp-swap --sign-fix
+# The RECORDED vectors hit1 and hit2 hold no such value: they are checked
+# without the sign allowance.
+GOLDEN_OPTS_REC := --ztp-swap
 
 STUBS := $(wildcard stubs/*.h stubs/*/*.h stubs/*/*/*.h stubs/*/*/*/*.h)
 
@@ -78,12 +83,16 @@ test: $(BUILD)/test_packed $(BUILD)/feed_new
 	  sh json_of.sh $(BUILD)/legacy-new.txt l76-$$h > $(BUILD)/json-$$h-new76.txt; \
 	  sh json_of.sh $(BUILD)/packed-new.txt p44-$$h > $(BUILD)/json-$$h-packed.txt; \
 	  test -s $(BUILD)/json-$$h-golden.txt; \
-	  sh golden_diff.sh $(GOLDEN_OPTS) $(BUILD)/json-$$h-golden.txt $(BUILD)/json-$$h-new76.txt; \
+	  sh golden_diff.sh $(GOLDEN_OPTS_REC) $(BUILD)/json-$$h-golden.txt $(BUILD)/json-$$h-new76.txt; \
 	  cmp $(BUILD)/json-$$h-new76.txt $(BUILD)/json-$$h-packed.txt; \
 	  echo "$$h: golden, new case 76 and packed JSON agree"; \
 	done
 	@echo "== N3 at the BER: every rejected frame is logged and prints no JSON"
 	sh rejects.sh $(BUILD)/packed-new.txt
+	@echo "== frost sign: -1, -50, -99, 0, 50, 12345, -12345 print with the right sign (case 76 and packed)"
+	$(BUILD)/test_packed --emit-sign | cmp - vectors/sign.txt
+	$(BUILD)/feed_new vectors/sign.txt > $(BUILD)/sign-new.txt
+	sh sign_check.sh $(BUILD)/sign-new.txt
 	@echo "PASS: make test"
 
 # --- negative controls: each must FAIL ---------------------------------------
@@ -110,14 +119,17 @@ controls: $(BUILD)/test_packed $(BUILD)/feed_new $(BUILD)/feed_ref
 	@echo "== Z2: a half swap (one ZTP line put back) is caught"
 	awk '!d && sub(/"ztp_315_ambient_temperature"/, "\"ztp_315_object_temperature\"") { d = 1 } 1' $(BUILD)/legacy-new.txt > $(BUILD)/legacy-Z2.txt
 	! cmp -s $(BUILD)/legacy-new.txt $(BUILD)/legacy-Z2.txt
-	! sh golden_diff.sh --ztp-swap golden/legacy-7fe581df.txt $(BUILD)/legacy-Z2.txt
+	! sh golden_diff.sh $(GOLDEN_OPTS) golden/legacy-7fe581df.txt $(BUILD)/legacy-Z2.txt
 	@echo "== Z3: a third change besides the two ZTP names is caught (a key, then a value)"
 	awk '!d && sub(/"hdc_2010_u13_humidity"/, "\"hdc_2010_u13_humid\"") { d = 1 } 1' $(BUILD)/legacy-new.txt > $(BUILD)/legacy-Z3a.txt
 	! cmp -s $(BUILD)/legacy-new.txt $(BUILD)/legacy-Z3a.txt
-	! sh golden_diff.sh --ztp-swap golden/legacy-7fe581df.txt $(BUILD)/legacy-Z3a.txt
+	! sh golden_diff.sh $(GOLDEN_OPTS) golden/legacy-7fe581df.txt $(BUILD)/legacy-Z3a.txt
 	awk '!d && sub(/"ztp_315_ambient_temperature":101\.40/, "\"ztp_315_ambient_temperature\":101.41") { d = 1 } 1' $(BUILD)/legacy-new.txt > $(BUILD)/legacy-Z3b.txt
 	! cmp -s $(BUILD)/legacy-new.txt $(BUILD)/legacy-Z3b.txt
-	! sh golden_diff.sh --ztp-swap golden/legacy-7fe581df.txt $(BUILD)/legacy-Z3b.txt
+	! sh golden_diff.sh $(GOLDEN_OPTS) golden/legacy-7fe581df.txt $(BUILD)/legacy-Z3b.txt
+	@echo "== S1: 7fe581df's case 76 on the frost-sign frame must fail (it prints -50 as 0.50)"
+	$(BUILD)/feed_ref vectors/sign.txt > $(BUILD)/sign-ref.txt
+	! sh sign_check.sh $(BUILD)/sign-ref.txt l76-sign
 	@echo "PASS: make controls (every control failed as planted)"
 
 # --- the golden files, from 7fe581df's own ber.c -------------------------------

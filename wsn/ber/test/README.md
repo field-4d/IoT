@@ -31,6 +31,7 @@ RECONSTRUCTION: no host stub set for these headers was found in Contiki-NG or in
 | `vectors/literal.txt`, `vectors/make_literal.py` | two frames computed from the tables alone with Python's `struct`, an anchor independent of the C packer |
 | `golden/legacy-7fe581df.txt` | what the 2.0.2 BER (7fe581df) prints for the legacy frames |
 | `golden/packed-7fe581df.txt` | what the 2.0.2 BER prints for the packed frames: `Unexpected data length received.` for each (the control) |
+| `vectors/sign.txt`, `sign_check.sh` | the frost-sign frames (case 76, 44 B, 56 B) holding -1, -50, -99, 0, 50, 12345 and -12345, and the strings each must print; the 7fe581df BER fails them (prints -50 as 0.50) |
 | `golden_diff.sh` | compares a branch output with a golden; with no option byte-equal, each option allows one named change |
 | `json_of.sh`, `rejects.sh`, `ref_lacks_packed.sh` | small awk checks over the feed outputs |
 

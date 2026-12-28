@@ -284,9 +284,9 @@ print_json_body(const int *payload, int size)
     if(strcmp(decimal_sensor_keys[i], "bmp_390_u18_pressure") == 0 ||
        strcmp(decimal_sensor_keys[i], "bmp_390_u19_pressure") == 0) {
       /* Apply transformation for bmp_390_u18_pressure and bmp_390_u19_pressure */
-      int integer_part = payload[i] / 10000;
-      int decimal_part = abs(payload[i] % 10000);
-      printf("    \"%s\":%d.%04d", decimal_sensor_keys[i], integer_part, decimal_part);
+      char value[24];
+      ber_fmt_fixed(value, sizeof(value), payload[i], 4);
+      printf("    \"%s\":%s", decimal_sensor_keys[i], value);
     } else if(strcmp(decimal_sensor_keys[i], "batmon_battery_voltage") == 0 ||
       strcmp(decimal_sensor_keys[i], "package_number") == 0
 
@@ -300,14 +300,16 @@ print_json_body(const int *payload, int size)
             //   printf("    \"%s\":%d", decimal_sensor_keys[i], payload[i]/100);
     } else if(strcmp(decimal_sensor_keys[i], "air_velocity") == 0) {
       /* Special handling for air_velocity */
-      int integer_part = payload[i] / 100000;
-      int decimal_part = abs(payload[i] % 100000);
-      printf("    \"%s\":%d.%05d", decimal_sensor_keys[i], integer_part, decimal_part);
+      char value[24];
+      ber_fmt_fixed(value, sizeof(value), payload[i], 5);
+      printf("    \"%s\":%s", decimal_sensor_keys[i], value);
     } else {
-      /* For other sensors, apply the decimal transformation */
-      int integer_part = payload[i] / 100;
-      int decimal_part = abs(payload[i] % 100);
-      printf("    \"%s\":%d.%02d", decimal_sensor_keys[i], integer_part, decimal_part);
+      /* For other sensors, apply the decimal transformation. Sign-correct
+       * (ber_fmt_fixed): until 2.0.3, value / 100 and abs(value % 100)
+       * printed -0.99 to -0.01 without the minus sign (-50 gave 0.50). */
+      char value[24];
+      ber_fmt_fixed(value, sizeof(value), payload[i], 2);
+      printf("    \"%s\":%s", decimal_sensor_keys[i], value);
     }
     if(i < size - 1) {
       printf(",\n");
@@ -576,7 +578,7 @@ PROCESS_THREAD(udp_server_process, ev, data) {
   int random_index = random_rand() % n_quotes;
 
   LOG_INFO("> Random Quote: \"%s\".\n", quotes[random_index]);
-  LOG_INFO("> Version Number: 2.0.3.\n");
+  LOG_INFO("> Version Number: 2.0.4.\n");
   LOG_INFO("> Initialization Completed Successfully.\n");
 
   PROCESS_END();
