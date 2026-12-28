@@ -163,8 +163,11 @@ static const char *decimal_sensor_keys[IMF4D_BASE_SENSORS_COUNT] = {
     "opt_3001_u3_light_intensity",
     "opt_3001_u4_light_intensity",
     "opt_3001_u5_light_intensity",
-    "ztp_315_object_temperature",
+    /* The SP sends ZTP-315 ambient at index 15 and object at 16
+     * (field-4d/imf4d sensors-platforms/v2/sensorsPlatform.h:47-48); these two
+     * names were swapped until 2.0.3 (imf4d docs/FIX-RECORD-2026-12-24.md:548-570). */
     "ztp_315_ambient_temperature",
+    "ztp_315_object_temperature",
     "batmon_battery_voltage",
     "package_number"
 };

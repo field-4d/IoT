@@ -15,8 +15,10 @@ CFLAGS_STRICT := -std=c99 -Wall -Wextra -Werror -O1
 # ber.h's `const bool *is_float[] = { true, ... }` is an int-to-pointer
 # conversion that newer compilers treat as an error by default.
 CFLAGS_BER := -std=gnu99 -O1 -w -Wno-int-conversion -Istubs
-# commit 1: the branch's legacy output equals 7fe581df's byte for byte
-GOLDEN_OPTS :=
+# Since the ZTP name swap (ber.h, Idan's A, row 1268) the branch's legacy
+# output equals 7fe581df's except the two ZTP key names of every case-76
+# record, which are swapped and keep their values.
+GOLDEN_OPTS := --ztp-swap
 
 STUBS := $(wildcard stubs/*.h stubs/*/*.h stubs/*/*/*.h stubs/*/*/*/*.h)
 
@@ -103,6 +105,19 @@ controls: $(BUILD)/test_packed $(BUILD)/feed_new $(BUILD)/feed_ref
 	@echo "== C-ref: the 7fe581df BER has no case 44, 50 or 56"
 	$(BUILD)/feed_ref vectors/packed.txt > $(BUILD)/packed-ref.txt
 	sh ref_lacks_packed.sh $(BUILD)/packed-ref.txt
+	@echo "== Z1: with no allowance the branch is NOT 7fe581df's output (the swap is real)"
+	! sh golden_diff.sh golden/legacy-7fe581df.txt $(BUILD)/legacy-new.txt > $(BUILD)/control-Z1.txt
+	@echo "== Z2: a half swap (one ZTP line put back) is caught"
+	awk '!d && sub(/"ztp_315_ambient_temperature"/, "\"ztp_315_object_temperature\"") { d = 1 } 1' $(BUILD)/legacy-new.txt > $(BUILD)/legacy-Z2.txt
+	! cmp -s $(BUILD)/legacy-new.txt $(BUILD)/legacy-Z2.txt
+	! sh golden_diff.sh --ztp-swap golden/legacy-7fe581df.txt $(BUILD)/legacy-Z2.txt
+	@echo "== Z3: a third change besides the two ZTP names is caught (a key, then a value)"
+	awk '!d && sub(/"hdc_2010_u13_humidity"/, "\"hdc_2010_u13_humid\"") { d = 1 } 1' $(BUILD)/legacy-new.txt > $(BUILD)/legacy-Z3a.txt
+	! cmp -s $(BUILD)/legacy-new.txt $(BUILD)/legacy-Z3a.txt
+	! sh golden_diff.sh --ztp-swap golden/legacy-7fe581df.txt $(BUILD)/legacy-Z3a.txt
+	awk '!d && sub(/"ztp_315_ambient_temperature":101\.40/, "\"ztp_315_ambient_temperature\":101.41") { d = 1 } 1' $(BUILD)/legacy-new.txt > $(BUILD)/legacy-Z3b.txt
+	! cmp -s $(BUILD)/legacy-new.txt $(BUILD)/legacy-Z3b.txt
+	! sh golden_diff.sh --ztp-swap golden/legacy-7fe581df.txt $(BUILD)/legacy-Z3b.txt
 	@echo "PASS: make controls (every control failed as planted)"
 
 # --- the golden files, from 7fe581df's own ber.c -------------------------------
