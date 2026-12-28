@@ -1,6 +1,9 @@
 CONTIKI_PROJECT = ber
 all: $(CONTIKI_PROJECT)
 
+# the packed IMF4D SP-v2 payload decoder (packing A); pure C99, host-tested in test/
+PROJECT_SOURCEFILES += ber-packed.c
+
 
 TARGET = simplelink
 BOARD = launchpad/cc2650

@@ -1,0 +1,185 @@
+=== p44-hit1 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-hit2 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-min len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-max len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-fail len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-open len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-opt len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-neg len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p44-zero len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50t-hit1-t1 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50t-hit1-t3 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50t-hit2-t2 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50t-min-t0 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50t-max-t4 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50t-fail-t5 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50t-neg-t6 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50a-hit1-a1 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50a-max-a2 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50a-min-a0 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p50n-hit1 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p56-hit1-a1-t1 len=56
+[INFO: F4D] ############################################
+[INFO: F4D] Received 56 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p56-max-a2-t3 len=56
+[INFO: F4D] ############################################
+[INFO: F4D] Received 56 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p56-neg-a2-t2 len=56
+[INFO: F4D] ############################################
+[INFO: F4D] Received 56 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== p56n-hit2-t2 len=56
+[INFO: F4D] ############################################
+[INFO: F4D] Received 56 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r44-l1-T1 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r50-l1-T0 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r44-l3 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r56-l1-T1 len=56
+[INFO: F4D] ############################################
+[INFO: F4D] Received 56 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r44-l0 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r50-l4 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r50-l15 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r56-l0 len=56
+[INFO: F4D] ############################################
+[INFO: F4D] Received 56 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r44-flag-co2-T0 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r44-flags-all-T0 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r50-l2-flag-vbat-T0 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r50-trunc-of-56 len=50
+[INFO: F4D] ############################################
+[INFO: F4D] Received 50 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.
+=== r44-trunc-of-50 len=44
+[INFO: F4D] ############################################
+[INFO: F4D] Received 44 bytes, From fd002124b0012345678 
+[INFO: F4D] ############################################
+[INFO: F4D] Unexpected data length received.

@@ -46,6 +46,7 @@
 
 #include "contiki.h"
 #include "ber.h"
+#include "ber-packed.h"
 #include "net/routing/routing.h"
 #include "net/netstack.h"
 #include "net/ipv6/simple-udp.h"
@@ -263,12 +264,22 @@ print_raw_payload_as_json(const int *payload, int size)
 }
 /*-------------------------------------------------*/
 
-void
-print_payload_as_json(const int *payload, int size, const char *ipv6_decoded)
+/*
+ * print_payload_as_json is split into an opener, the 19-field body and a
+ * closer, so the packed path (case 44, 50, 56) prints the same body and adds
+ * its own keys before the closer. Case 76 calls the three parts and prints
+ * byte for byte what 2.0.2 printed (test/: the 7fe581df golden).
+ */
+static void
+print_json_open(const char *ipv6_decoded)
 {
   printf("\nJSON_START\n{\n");
   printf("    \"ipv6\":\"%s\",\n", ipv6_decoded);
-
+}
+/* The fields, separated by ",\n"; no newline after the last one. */
+static void
+print_json_body(const int *payload, int size)
+{
   for(int i = 0; i < size; i++) {
     if(strcmp(decimal_sensor_keys[i], "bmp_390_u18_pressure") == 0 ||
        strcmp(decimal_sensor_keys[i], "bmp_390_u19_pressure") == 0) {
@@ -300,11 +311,73 @@ print_payload_as_json(const int *payload, int size, const char *ipv6_decoded)
     }
     if(i < size - 1) {
       printf(",\n");
-    } else {
-      printf("\n");
     }
   }
-  printf("}\nJSON_END\n");
+}
+/* One more key: the separator first, then the key and its formatted value. */
+static void
+print_json_key(const char *key, const char *value)
+{
+  printf(",\n    \"%s\":%s", key, value);
+}
+static void
+print_json_close(void)
+{
+  printf("\n}\nJSON_END\n");
+}
+void
+print_payload_as_json(const int *payload, int size, const char *ipv6_decoded)
+{
+  print_json_open(ipv6_decoded);
+  print_json_body(payload, size);
+  print_json_close();
+}
+/*-------------------------------------------------*/
+/*
+ * Packed IMF4D SP-v2 payload (packing A, 44, 50 or 56 bytes): decoded by its
+ * header byte (ber-packed.c), then printed as ONE record: the same 19 keys as
+ * case 76, then for layout 2 the IIS3DHHC keys in mg, then, with the tail,
+ * case 16's co2_ppm, air_velocity and vbat_mv in case 16's own formats.
+ * A frame whose length does not match its header, a reserved layout or a
+ * failure flag without the tail is logged on one line and never printed as
+ * JSON.
+ */
+static const char *accel_keys[BER_PACKED_ACCEL_AXES] = {
+  "iis3dhhc_x_acceleration",
+  "iis3dhhc_y_acceleration",
+  "iis3dhhc_z_acceleration"
+};
+static void
+print_packed_record(const uint8_t *data, uint16_t datalen, const char *ipv6_decoded)
+{
+  struct ber_packed_rec rec;
+  char value[24];
+  int rc = ber_packed_decode(data, datalen, &rec);
+
+  if(rc != BER_PACKED_OK) {
+    LOG_INFO("Packed payload rejected: %s (header 0x%02x, %u bytes).\n",
+             ber_packed_strerror(rc), datalen > 0 ? data[0] : 0, datalen);
+    return;
+  }
+  print_json_open(ipv6_decoded);
+  print_json_body(rec.base, BER_PACKED_BASE_FIELDS);
+  if(rec.has_accel) {
+    for(int k = 0; k < BER_PACKED_ACCEL_AXES; k++) {
+      /* raw x 0.076 mg/digit = raw x 76 / 1000 mg, exact with 3 decimals */
+      ber_fmt_fixed(value, sizeof(value), (int32_t)rec.accel[k] * 76, 3);
+      print_json_key(accel_keys[k], value);
+    }
+  }
+  if(rec.has_tail) {
+    /* case 16's expressions, so these lines equal case 16's */
+    sprintf(value, "%d", rec.co2);
+    print_json_key("co2_ppm", value);
+    sprintf(value, "%d.%02d", rec.airflow / 100, rec.airflow % 100);
+    print_json_key("air_velocity", value);
+    sprintf(value, "%d", rec.vbat);
+    print_json_key("vbat_mv", value);
+  }
+  print_json_close();
 }
 /*-------------------------------------------------*/
 // int
@@ -463,6 +536,15 @@ udp_rx_callback(struct simple_udp_connection *c,
         print_payload_as_json(payload, payload_size, ipv6_decoded);
         break;
 
+    case 44:
+    case 50:
+    case 56:
+        // Packed IMF4D SP-v2 payload (packing A): decoded by its header byte, the
+        // length checked against it (ber-packed.c). These lengths are not used by
+        // any older payload; 2, 12, 16, 32, 68 and 76 are never used by a packed layout.
+        print_packed_record(data, datalen, ipv6_decoded);
+        break;
+
     default:
         // Handle unexpected data lengths
         LOG_INFO("Unexpected data length received.\n");
@@ -494,7 +576,7 @@ PROCESS_THREAD(udp_server_process, ev, data) {
   int random_index = random_rand() % n_quotes;
 
   LOG_INFO("> Random Quote: \"%s\".\n", quotes[random_index]);
-  LOG_INFO("> Version Number: 2.0.2.\n");
+  LOG_INFO("> Version Number: 2.0.3.\n");
   LOG_INFO("> Initialization Completed Successfully.\n");
 
   PROCESS_END();
